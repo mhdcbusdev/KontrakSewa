@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Generator Kontrak Sewa Scenting — MHDC</title>
+<style>
+  :root{
+    color-scheme: light dark;
+    --bg:#eef1f5; --panel:#ffffff; --ink:#1b2430; --muted:#5b6673;
+    --line:#d7dde5; --accent:#0a7d6b; --accent-ink:#ffffff;
+    --field:#f6f8fb; --field-line:#cfd8e3; --warn:#c0392b;
+    --chip:#fff7cc; --chip-line:#e6d55a;
+    padding-top: env(safe-area-inset-top,0px);
+    padding-bottom: env(safe-area-inset-bottom,0px);
+    box-sizing:border-box;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#161b22; --panel:#1f262e; --ink:#e7edf3; --muted:#9aa7b4;
+      --line:#303a45; --accent:#2bbda6; --accent-ink:#06231e;
+      --field:#161c23; --field-line:#39434f; --warn:#ff7a6b;
+      --chip:#5a5212; --chip-line:#8a7d1e;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#161b22; --panel:#1f262e; --ink:#e7edf3; --muted:#9aa7b4;
+    --line:#303a45; --accent:#2bbda6; --accent-ink:#06231e;
+    --field:#161c23; --field-line:#39434f; --warn:#ff7a6b;
+    --chip:#5a5212; --chip-line:#8a7d1e;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    font-size:14px; line-height:1.5;
+  }
+  .topbar{
+    position:sticky; top:0; z-index:20;
+    background:var(--panel); border-bottom:1px solid var(--line);
+    padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;
+    display:flex; gap:8px; align-items:center; flex-wrap:wrap;
+  }
+  .topbar h1{font-size:15px; margin:0 auto 0 0; font-weight:700; letter-spacing:.2px}
+  .topbar .sub{color:var(--muted); font-weight:400; font-size:12px; display:block}
+  button{
+    font:inherit; cursor:pointer; border-radius:9px; border:1px solid var(--field-line);
+    background:var(--field); color:var(--ink); padding:8px 12px; font-size:13px;
+  }
+  button.primary{background:var(--accent); color:var(--accent-ink); border-color:transparent; font-weight:650}
+  button.warn{color:var(--warn)}
+  button:active{transform:translateY(1px)}
+  button[aria-pressed="true"]{outline:2px solid var(--accent); outline-offset:1px}
+  .chip{font-size:12px; padding:5px 10px; border-radius:999px; border:1px solid var(--field-line); background:var(--field); color:var(--muted); white-space:nowrap}
+  .chip.ok{color:var(--accent); border-color:var(--accent)}
+  .chip.warn{color:var(--warn); border-color:var(--warn)}
+
+  .wrap{display:flex; gap:18px; align-items:flex-start; padding:18px; max-width:1500px; margin:0 auto}
+  .sidebar{
+    flex:0 0 340px; position:sticky; top:72px;
+    background:var(--panel); border:1px solid var(--line); border-radius:14px;
+    padding:14px; max-height:calc(100vh - 92px); overflow:auto;
+  }
+  .sidebar h2{font-size:12px; text-transform:uppercase; letter-spacing:.6px; color:var(--muted); margin:16px 0 8px}
+  .sidebar h2:first-child{margin-top:4px}
+  .fld{margin-bottom:9px}
+  .fld label{display:block; font-size:12px; color:var(--muted); margin-bottom:3px}
+  .fld input, .fld select{
+    width:100%; padding:7px 9px; border-radius:8px; border:1px solid var(--field-line);
+    background:var(--field); color:var(--ink); font:inherit; font-size:13px;
+  }
+  .row2{display:grid; grid-template-columns:1fr 1fr 1fr; gap:7px}
+  .total-live{
+    margin-top:8px; padding:9px 11px; border-radius:9px; background:var(--field);
+    border:1px dashed var(--field-line); font-size:13px;
+  }
+  .total-live b{font-size:15px}
+  .hint{font-size:11.5px; color:var(--muted); margin-top:6px; line-height:1.45}
+
+  .stage{flex:1 1 auto; display:flex; justify-content:center; min-width:0}
+  .paper{
+    background:#ffffff; color:#111; width:210mm; max-width:100%;
+    padding:20mm 20mm; border-radius:4px; box-shadow:0 2px 18px rgba(0,0,0,.18);
+    font-family:"Times New Roman", Georgia, serif; font-size:11.5pt; line-height:1.5;
+  }
+  .paper h1.title{text-align:center; font-size:14pt; margin:0; letter-spacing:.3px}
+  .paper .nomor{text-align:center; margin:2px 0 18px; font-size:11.5pt}
+  .paper p{margin:0 0 9px; text-align:justify}
+  .paper .pasal-h{text-align:center; font-weight:bold; margin:16px 0 2px}
+  .paper .pasal-h small{display:block; font-weight:bold}
+  .paper .ayat{display:flex; gap:7px; margin:0 0 7px; text-align:justify}
+  .paper .ayat .n{flex:0 0 auto}
+  .paper ul{margin:0 0 9px; padding-left:22px}
+  .paper li{margin-bottom:3px}
+  .paper table{border-collapse:collapse; width:100%; margin:6px 0 10px; font-size:10.5pt}
+  .paper th,.paper td{border:1px solid #888; padding:4px 7px; vertical-align:top}
+  .paper th{background:#e9e9e9; text-align:center}
+  .paper td.r,.paper th.r{text-align:right}
+  .paper td.c,.paper th.c{text-align:center}
+  .paper .recital{display:flex; gap:7px; margin-bottom:5px; text-align:justify}
+  .editnote{color:var(--warn); font-style:italic; font-size:10pt}
+  .pasal, .sig{break-inside:avoid}
+  .sig{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:26px; text-align:center}
+  .sig .mat{color:#555; font-size:10pt}
+  .sig .nm{font-weight:bold; text-decoration:underline}
+  .gap{height:62px}
+
+  .ph{background:var(--chip); border-radius:3px; padding:0 2px; font-weight:600}
+  .ph.filled{background:transparent; font-weight:inherit}
+  .paper[data-edit="on"]{outline:2px dashed var(--accent); outline-offset:8px}
+  .paper[data-edit="on"] .ph{cursor:default}
+
+  @media (max-width:860px){
+    .wrap{flex-direction:column; padding:12px}
+    .sidebar{position:static; flex:1 1 auto; width:100%; max-height:none}
+    .paper{padding:14mm 12mm}
+  }
+
+  @media print{
+    :root{--bg:#fff}
+    .topbar,.sidebar,.no-print{display:none !important}
+    .wrap{padding:0; margin:0; display:block}
+    .stage{display:block}
+    .paper{box-shadow:none; border-radius:0; width:auto; max-width:none; padding:0; margin:0}
+    .paper[data-edit="on"]{outline:none}
+    .ph{background:transparent !important}
+    .editnote{display:none}
+    @page{size:A4; margin:18mm 18mm}
+  }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <h1>Generator Kontrak Sewa Scenting<span class="sub">Perjanjian Kerja Sama Sewa — per klinik · MHDC Group × PT Redho Cuan Sejahtera</span></h1>
+    <span id="syncStatus" class="chip">—</span>
+    <button class="primary" id="btnPdf">⬇︎ Simpan PDF</button>
+    <button id="btnEdit" aria-pressed="false">✏︎ Edit naskah/T&amp;C</button>
+    <button id="btnSaveServer">☁︎ Simpan naskah ke server</button>
+    <button id="btnLoadServer">⟳ Muat dari server</button>
+    <button id="btnResetData" class="warn">Kosongkan isian</button>
+  </div>
+
+  <div class="wrap">
+    <aside class="sidebar no-print" id="form">
+      <h2>Isi cepat dari daftar cabang</h2>
+      <div class="fld">
+        <label>Pilih cabang (auto-isi unit)</label>
+        <select id="branchPick"><option value="">— pilih cabang —</option></select>
+      </div>
+
+      <h2>Identitas perjanjian</h2>
+      <div class="fld"><label>Nomor perjanjian</label><input data-bind="nomor" placeholder="001/PKS-RCS/MK/I/2027"></div>
+      <div class="row2">
+        <div class="fld"><label>Hari</label><input data-bind="hari" placeholder="Senin"></div>
+        <div class="fld" style="grid-column:span 2"><label>Tanggal (huruf)</label><input data-bind="tanggalHuruf" placeholder="dua Januari dua ribu dua puluh tujuh"></div>
+      </div>
+      <div class="row2">
+        <div class="fld"><label>Tgl (angka)</label><input data-bind="tanggalAngka" placeholder="02/01/2027"></div>
+        <div class="fld" style="grid-column:span 2"><label>Kota penandatanganan</label><input data-bind="kota" placeholder="Jakarta"></div>
+      </div>
+
+      <h2>Pihak Kedua (klinik)</h2>
+      <div class="fld"><label>Entitas / badan hukum</label><input data-bind="entitas" placeholder="CV Prana Dwi Medikids"></div>
+      <div class="fld"><label>Nama klinik</label><input data-bind="namaKlinik" placeholder="Medikids Kemang"></div>
+      <div class="fld"><label>Alamat klinik</label><input data-bind="alamat" placeholder="Jl. Ampera Raya No. 10, Jakarta Selatan"></div>
+      <div class="fld"><label>NPWP</label><input data-bind="npwp" placeholder="00.000.000.0-000.000"></div>
+      <div class="fld"><label>Nama penanda tangan</label><input data-bind="namaTtd" placeholder="Nadya Ilham"></div>
+      <div class="fld"><label>Jabatan penanda tangan</label><input data-bind="jabatan" placeholder="Manager BD"></div>
+
+      <h2>Unit &amp; sewa</h2>
+      <div class="row2">
+        <div class="fld"><label>Mini Plug In</label><input type="number" min="0" data-bind="miniQty" value="0"></div>
+        <div class="fld"><label>Small</label><input type="number" min="0" data-bind="smallQty" value="0"></div>
+        <div class="fld"><label>Rapid Fan</label><input type="number" min="0" data-bind="rapidQty" value="0"></div>
+      </div>
+      <div class="total-live" id="totalLive">Total: <b>Rp0</b> / bulan · <span id="totalWords">—</span></div>
+      <div class="hint">Tarif: Mini Rp250.000 · Small Rp500.000 · Rapid Fan Rp500.000 per unit/bulan (belum termasuk PPN).</div>
+
+      <h2>Pembayaran &amp; hukum</h2>
+      <div class="fld"><label>Bank PT Redho Cuan Sejahtera</label><input data-bind="bank" placeholder="minta ke vendor"></div>
+      <div class="fld"><label>No. rekening</label><input data-bind="rekening" placeholder="minta ke vendor"></div>
+      <div class="fld"><label>Domisili hukum (Pengadilan Negeri)</label><input data-bind="pengadilan" placeholder="Pengadilan Negeri Jakarta Selatan"></div>
+
+      <div class="hint" style="margin-top:14px"><b>Naskah/T&amp;C</b> diambil dari server (sama untuk semua orang). <b>Isian per klinik</b> tersimpan lokal di browser ini saja. Edit T&amp;C: klik <b>Edit naskah/T&amp;C</b> lalu <b>Simpan naskah ke server</b> (perlu kunci edit). Cetak: <b>Simpan PDF</b> → "Save as PDF".</div>
+    </aside>
+
+    <main class="stage">
+      <section class="paper" id="paper" data-edit="off">
+        <h1 class="title">PERJANJIAN KERJA SAMA SEWA SCENTING MACHINE DAN OIL AROMA</h1>
+        <div class="nomor">Nomor: <span class="ph" data-f="nomor" data-ph="[NOMOR PERJANJIAN]" contenteditable="false"></span></div>
+
+        <p>Perjanjian Kerja Sama Sewa Scenting Machine dan Oil Aroma ini (selanjutnya disebut &ldquo;Perjanjian&rdquo;) dibuat dan ditandatangani pada hari <span class="ph" data-f="hari" data-ph="[HARI]" contenteditable="false"></span>, tanggal <span class="ph" data-f="tanggalHuruf" data-ph="[TANGGAL DALAM HURUF]" contenteditable="false"></span> (<span class="ph" data-f="tanggalAngka" data-ph="[tgl/bln/thn]" contenteditable="false"></span>), bertempat di <span class="ph" data-f="kota" data-ph="[KOTA]" contenteditable="false"></span>, oleh dan antara:</p>
+
+        <p><b>PT REDHO CUAN SEJAHTERA</b>, suatu perseroan terbatas yang didirikan berdasarkan hukum Negara Republik Indonesia, berkedudukan di Jl. Jatimakmur No. Kav. 5, RT.01/RW.12, Jatimakmur, Kecamatan Pondok Gede, Kota Bekasi, Jawa Barat 17413. Dalam hal ini diwakili secara sah oleh <b>Muhammad Habibie</b> selaku Direktur, dan oleh karenanya sah bertindak untuk dan atas nama PT Redho Cuan Sejahtera, selanjutnya disebut sebagai <b>&ldquo;PIHAK PERTAMA&rdquo;</b>.</p>
+
+        <p><span class="ph" data-f="entitas" data-ph="[NAMA ENTITAS / BADAN HUKUM KLINIK]" contenteditable="false"></span>, berkedudukan di <span class="ph" data-f="alamat" data-ph="[ALAMAT KLINIK]" contenteditable="false"></span>, NPWP <span class="ph" data-f="npwp" data-ph="[NPWP]" contenteditable="false"></span>, yang menjalankan klinik dengan nama <span class="ph" data-f="namaKlinik" data-ph="[NAMA KLINIK]" contenteditable="false"></span>. Dalam hal ini diwakili secara sah oleh <span class="ph" data-f="namaTtd" data-ph="[NAMA PENANDA TANGAN]" contenteditable="false"></span> selaku <span class="ph" data-f="jabatan" data-ph="[JABATAN]" contenteditable="false"></span>, dan oleh karenanya sah bertindak untuk dan atas nama <span class="ph" data-f="entitas" data-ph="[NAMA ENTITAS KLINIK]" contenteditable="false"></span>, selanjutnya disebut sebagai <b>&ldquo;PIHAK KEDUA&rdquo;</b>.</p>
+
+        <p>PIHAK PERTAMA dan PIHAK KEDUA selanjutnya secara bersama-sama disebut &ldquo;<b>PARA PIHAK</b>&rdquo; dan secara sendiri-sendiri disebut &ldquo;PIHAK&rdquo;.</p>
+
+        <p>Dengan terlebih dahulu menerangkan hal-hal sebagai berikut:</p>
+        <div class="recital"><span class="n">a.</span><span>bahwa PIHAK PERTAMA adalah penyedia jasa penyewaan mesin pengharum ruangan (scenting machine) beserta oil aroma dan layanan pendukungnya;</span></div>
+        <div class="recital"><span class="n">b.</span><span>bahwa PIHAK KEDUA adalah pengelola klinik yang membutuhkan layanan pengharum ruangan untuk area kliniknya;</span></div>
+        <div class="recital"><span class="n">c.</span><span>bahwa PARA PIHAK sepakat untuk saling mengikatkan diri dalam Perjanjian ini dengan syarat dan ketentuan sebagaimana diatur di bawah ini.</span></div>
+        <p>Berdasarkan hal-hal tersebut, PARA PIHAK sepakat untuk membuat Perjanjian dengan ketentuan sebagai berikut:</p>
+
+        <div class="pasal">
+          <div class="pasal-h">PASAL 1<small>OBJEK DAN JANGKA WAKTU</small></div>
+          <div class="ayat"><span class="n">(1)</span><span>PIHAK PERTAMA menyewakan kepada PIHAK KEDUA dan PIHAK KEDUA menyewa dari PIHAK PERTAMA sejumlah unit scenting machine beserta oil aroma (selanjutnya disebut &ldquo;Unit&rdquo;) untuk dipasang dan dioperasikan di lokasi klinik <span class="ph" data-f="namaKlinik" data-ph="[NAMA KLINIK]" contenteditable="false"></span>, dengan jenis dan jumlah sebagaimana diuraikan dalam Pasal 2.</span></div>
+          <div class="ayat"><span class="n">(2)</span><span>Perjanjian ini berlaku selama 12 (dua belas) bulan, terhitung sejak 1 Januari 2027 sampai dengan 31 Desember 2027, dan dapat diperpanjang atas kesepakatan tertulis PARA PIHAK sebelum berakhirnya jangka waktu Perjanjian.</span></div>
+        </div>
+
+        <div class="pasal">
+          <div class="pasal-h">PASAL 2<small>NILAI SEWA DAN PEMBAYARAN</small></div>
+          <div class="ayat"><span class="n">(1)</span><span>Jenis, jumlah Unit, dan nilai sewa untuk klinik ini adalah sebagai berikut:</span></div>
+          <table>
+            <thead><tr><th>Tipe Unit</th><th class="c">Jumlah (unit)</th><th class="r">Sewa/unit (Rp/bln)</th><th class="r">Subtotal (Rp/bln)</th></tr></thead>
+            <tbody>
+              <tr><td>Mini Plug In Scenting Machine</td><td class="c"><span class="ph" data-f="miniQty" data-ph="0" contenteditable="false"></span></td><td class="r">250.000</td><td class="r"><span class="ph" data-f="miniSub" data-ph="0" contenteditable="false"></span></td></tr>
+              <tr><td>Small Scenting Machine</td><td class="c"><span class="ph" data-f="smallQty" data-ph="0" contenteditable="false"></span></td><td class="r">500.000</td><td class="r"><span class="ph" data-f="smallSub" data-ph="0" contenteditable="false"></span></td></tr>
+              <tr><td>Rapid Fan Scenting Machine</td><td class="c"><span class="ph" data-f="rapidQty" data-ph="0" contenteditable="false"></span></td><td class="r">500.000</td><td class="r"><span class="ph" data-f="rapidSub" data-ph="0" contenteditable="false"></span></td></tr>
+              <tr><td><b>Total</b></td><td class="c"><b><span class="ph" data-f="totalQty" data-ph="0" contenteditable="false"></span></b></td><td class="r"></td><td class="r"><b><span class="ph" data-f="totalRp" data-ph="0" contenteditable="false"></span></b></td></tr>
+            </tbody>
+          </table>
+          <div class="ayat"><span class="n">(2)</span><span>Total nilai sewa adalah sebesar <span class="ph" data-f="totalHuruf" data-ph="[TOTAL SEWA DALAM HURUF]" contenteditable="false"></span> (Rp<span class="ph" data-f="totalNominal" data-ph="[nominal]" contenteditable="false"></span>) per bulan, belum termasuk PPN yang menjadi tanggungan PIHAK KEDUA.</span></div>
+          <div class="ayat"><span class="n">(3)</span><span>Pembayaran dilakukan setiap bulan, paling lambat 10 (sepuluh) hari sebelum tanggal 1 pada bulan sewa yang bersangkutan, melalui transfer ke rekening Bank <span class="ph" data-f="bank" data-ph="[NAMA BANK]" contenteditable="false"></span> No. <span class="ph" data-f="rekening" data-ph="[NOMOR REKENING]" contenteditable="false"></span> atas nama PT Redho Cuan Sejahtera.</span></div>
+        </div>
+
+        <div class="pasal">
+          <div class="pasal-h">PASAL 3<small>RUANG LINGKUP LAYANAN</small></div>
+          <p>Nilai sewa sebagaimana Pasal 2 telah mencakup penyediaan Unit, penyediaan dan pengisian ulang (refill) oil aroma secara berkala, serta perawatan dan perbaikan Unit oleh teknisi PIHAK PERTAMA selama masa sewa.</p>
+        </div>
+
+        <div class="pasal">
+          <div class="pasal-h">PASAL 4<small>KEPEMILIKAN UNIT</small></div>
+          <div class="ayat"><span class="n">(1)</span><span>Seluruh Unit tetap menjadi milik PIHAK PERTAMA dan wajib dikembalikan saat masa sewa berakhir; PIHAK PERTAMA berhak menarik kembali Unit dengan pemberitahuan terlebih dahulu kepada PIHAK KEDUA.</span></div>
+          <div class="ayat"><span class="n">(2)</span><span>Kehilangan atau kerusakan Unit di luar kewajaran pemakaian yang disebabkan kelalaian PIHAK KEDUA menjadi tanggung jawab PIHAK KEDUA.</span></div>
+        </div>
+
+        <div class="pasal">
+          <div class="pasal-h">PASAL 5<small>HAK DAN KEWAJIBAN PARA PIHAK</small></div>
+          <div class="ayat"><span class="n">(1)</span><span>PIHAK PERTAMA wajib menyediakan, memasang, dan memastikan Unit berfungsi dengan baik serta melaksanakan layanan sebagaimana Pasal 3, dan berhak menerima pembayaran sesuai Pasal 2.</span></div>
+          <div class="ayat"><span class="n">(2)</span><span>PIHAK KEDUA wajib menyediakan titik pemasangan Unit yang memadai, menggunakan Unit sesuai peruntukan, dan melakukan pembayaran tepat waktu.</span></div>
+        </div>
+
+        <div class="pasal">
+          <div class="pasal-h">PASAL 6<small>ALOKASI JENIS MESIN</small></div>
+          <p>Dalam hal terdapat perbedaan antara alokasi jenis mesin pada Perjanjian ini dengan rekomendasi PIHAK PERTAMA, maka PIHAK PERTAMA tidak bertanggung jawab atas performa aroma pada klinik PIHAK KEDUA.</p>
+        </div>
+
+        <div class="pasal">
+          <div class="pasal-h">PASAL 7<small>PENGAKHIRAN PERJANJIAN</small></div>
+          <p class="editnote">(bagian ini disesuaikan oleh BD)</p>
+          <div class="ayat"><span class="n">(1)</span><span>Pengakhiran Perjanjian sebelum berakhirnya jangka waktu dilakukan dengan pemberitahuan tertulis kepada PIHAK lainnya paling lambat &hellip; hari sebelumnya.</span></div>
+          <div class="ayat"><span class="n">(2)</span><span>Ketentuan mengenai biaya administrasi atau konsekuensi pengakhiran di luar jangka waktu yang disepakati: &hellip;</span></div>
+        </div>
+
+        <div class="pasal">
+          <div class="pasal-h">PASAL 8<small>KETENTUAN PENUTUP</small></div>
+          <div class="ayat"><span class="n">(1)</span><span>PARA PIHAK dibebaskan dari kewajiban yang terhambat akibat Keadaan Memaksa (force majeure), dengan pemberitahuan kepada PIHAK lainnya disertai bukti yang memadai.</span></div>
+          <div class="ayat"><span class="n">(2)</span><span>Segala perselisihan diselesaikan secara musyawarah untuk mufakat; apabila tidak tercapai, PARA PIHAK memilih domisili hukum yang tetap dan umum di <span class="ph" data-f="pengadilan" data-ph="[PENGADILAN NEGERI / KOTA]" contenteditable="false"></span>.</span></div>
+          <div class="ayat"><span class="n">(3)</span><span>Hal-hal yang belum diatur dituangkan dalam addendum tertulis yang disepakati PARA PIHAK. Perjanjian ini dibuat dalam rangkap 2 (dua) bermeterai cukup, mempunyai kekuatan hukum yang sama, dan berlaku sejak ditandatangani.</span></div>
+        </div>
+
+        <p style="margin-top:12px">Demikian Perjanjian ini dibuat dan ditandatangani oleh PARA PIHAK dalam keadaan sadar, sehat, dan tanpa paksaan dari pihak manapun.</p>
+
+        <div class="sig">
+          <div>
+            <div><b>PIHAK PERTAMA</b></div>
+            <div>PT Redho Cuan Sejahtera</div>
+            <div class="gap"></div>
+            <div class="mat">Materai</div>
+            <div class="nm">Muhammad Habibie</div>
+            <div>Direktur</div>
+          </div>
+          <div>
+            <div><b>PIHAK KEDUA</b></div>
+            <div><span class="ph" data-f="entitas" data-ph="[NAMA ENTITAS KLINIK]" contenteditable="false"></span></div>
+            <div class="gap"></div>
+            <div class="mat">Materai</div>
+            <div class="nm"><span class="ph" data-f="namaTtd" data-ph="[NAMA PENANDA TANGAN]" contenteditable="false"></span></div>
+            <div><span class="ph" data-f="jabatan" data-ph="[JABATAN]" contenteditable="false"></span></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+<script src="config.js"></script>
+<script>
+(function(){
+  "use strict";
+  var CFG=window.PKS_CONFIG||{};
+  var API=CFG.API_URL||"";
+  var TARIF={miniQty:250000, smallQty:500000, rapidQty:500000};
+  var LS_DATA="pks_rcs_data_v1", LS_CACHE="pks_rcs_naskah_cache_v1", LS_EDITKEY="pks_rcs_editkey";
+  var paper=document.getElementById('paper');
+  var form=document.getElementById('form');
+
+  var BRANCHES=[
+    ["MHDC Bulog",0,0,0],["MHDC Kalibata",0,1,0],["Medikids Green Terrace",0,2,0],["Medikids Kemang",0,2,0],
+    ["MHDC Wisma BNI 46",0,1,0],["Medikids Bintaro",1,1,0],["Medikids Wakaf Depok",0,2,0],["Medikids Bekasi",0,2,0],
+    ["MHDC Sentraya",0,1,0],["Medikids BSD",1,1,0],["Medikids Wakaf Cikupa",0,2,0],["Medikids Wakaf Bogor",1,1,0],
+    ["Medikids Pondok Indah",1,1,0],["Medikids Dago Bandung",0,2,0],["Medikids Wakaf Sawangan",0,2,0],["Medikids Wakaf Kalimalang",0,1,1],
+    ["Medikids Wakaf Cilegon",0,1,2],["Medikids Kebon Jeruk",0,2,0],["Medikids Cibinong",1,1,0],["Medikids Wakaf Padang",1,1,0],
+    ["Medikids Palembang",1,1,0],["Medikids Wakaf JGC",1,1,0],["Medikids Wakaf Surabaya",1,1,0],["Medikids Cibubur",0,2,0],
+    ["Medikids Lebak Bulus",0,0,0],["Medikids Wakaf Karawang",0,2,0],["Medikids Wakaf Cipondoh Tangerang",0,2,0],["Medikids Semarang",1,1,0],
+    ["Medikids Grand Wisata",0,2,0],["Medikids Makassar",0,0,2],["Medikids Rempoa",1,1,0],["Medikids Karawaci",0,2,0],
+    ["Medikids Rawamangun",0,2,0],["Medikids Sunter",0,2,0],["Medikids Wakaf Pancoran Mas",1,1,0],["Medikids Serpong",0,2,0],
+    ["Medikids Cikarang",1,1,0],["Medikids Batam",1,1,0],["Medikids Solo",0,2,0],["Medikids RS Budi Lestari",0,0,0],
+    ["Medikids Malang",0,2,0],["Medikids Wakaf Pekanbaru",0,3,0],["Medikids Kupang",1,1,0],["Medikids KBP",1,1,0],
+    ["Medikids Wakaf Cirebon",0,0,0],["Medikids Wakaf Balikpapan",0,0,0]
+  ];
+  var sel=document.getElementById('branchPick');
+  BRANCHES.forEach(function(b,i){ var o=document.createElement('option'); o.value=String(i); o.textContent=b[0]; sel.appendChild(o); });
+
+  var FIELDS=["nomor","hari","tanggalHuruf","tanggalAngka","kota","entitas","namaKlinik","alamat","npwp","namaTtd","jabatan","miniQty","smallQty","rapidQty","bank","rekening","pengadilan"];
+  var data={};
+  function loadData(){ try{var x=localStorage.getItem(LS_DATA); if(x) data=JSON.parse(x)||{};}catch(e){data={};} }
+  function saveData(){ try{localStorage.setItem(LS_DATA,JSON.stringify(data));}catch(e){} }
+
+  function fmt(n){ return Number(n||0).toLocaleString('id-ID'); }
+  function fmtTime(v){ try{ var d=new Date(v); if(!isNaN(d)) return d.toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'}); }catch(e){} return ''; }
+
+  function terbilang(n){
+    n=Math.floor(Math.abs(Number(n)||0));
+    var s=['','satu','dua','tiga','empat','lima','enam','tujuh','delapan','sembilan','sepuluh','sebelas'];
+    function w(x){
+      if(x<12) return s[x];
+      if(x<20) return w(x-10)+' belas';
+      if(x<100) return w(Math.floor(x/10))+' puluh'+(x%10?' '+w(x%10):'');
+      if(x<200) return 'seratus'+(x-100?' '+w(x-100):'');
+      if(x<1000) return w(Math.floor(x/100))+' ratus'+(x%100?' '+w(x%100):'');
+      if(x<2000) return 'seribu'+(x-1000?' '+w(x-1000):'');
+      if(x<1000000) return w(Math.floor(x/1000))+' ribu'+(x%1000?' '+w(x%1000):'');
+      if(x<1000000000) return w(Math.floor(x/1000000))+' juta'+(x%1000000?' '+w(x%1000000):'');
+      if(x<1000000000000) return w(Math.floor(x/1000000000))+' miliar'+(x%1000000000?' '+w(x%1000000000):'');
+      return w(Math.floor(x/1000000000000))+' triliun'+(x%1000000000000?' '+w(x%1000000000000):'');
+    }
+    if(n===0) return 'nol';
+    return w(n).replace(/\s+/g,' ').trim();
+  }
+
+  function setPh(fkey,val){
+    var nodes=paper.querySelectorAll('[data-f="'+fkey+'"]');
+    for(var i=0;i<nodes.length;i++){
+      var el=nodes[i];
+      if(val!==null && val!==undefined && String(val).trim()!==''){ el.textContent=String(val); el.classList.add('filled'); }
+      else{ el.textContent=el.getAttribute('data-ph')||''; el.classList.remove('filled'); }
+    }
+  }
+
+  function render(){
+    FIELDS.forEach(function(fk){ if(fk==='miniQty'||fk==='smallQty'||fk==='rapidQty') return; setPh(fk,data[fk]); });
+    var mini=parseInt(data.miniQty,10)||0, small=parseInt(data.smallQty,10)||0, rapid=parseInt(data.rapidQty,10)||0;
+    var mS=mini*TARIF.miniQty, sS=small*TARIF.smallQty, rS=rapid*TARIF.rapidQty, tot=mS+sS+rS, totQty=mini+small+rapid;
+    ['miniQty','smallQty','rapidQty'].forEach(function(fk){
+      paper.querySelectorAll('[data-f="'+fk+'"]').forEach(function(el){ el.textContent=String(parseInt(data[fk],10)||0); el.classList.add('filled'); });
+    });
+    setPh('miniSub',fmt(mS)); setPh('smallSub',fmt(sS)); setPh('rapidSub',fmt(rS));
+    paper.querySelectorAll('[data-f="miniSub"],[data-f="smallSub"],[data-f="rapidSub"]').forEach(function(el){el.classList.add('filled');});
+    setPh('totalQty',String(totQty)); paper.querySelectorAll('[data-f="totalQty"]').forEach(function(el){el.classList.add('filled');});
+    setPh('totalRp',fmt(tot)); paper.querySelectorAll('[data-f="totalRp"]').forEach(function(el){el.classList.add('filled');});
+    if(tot>0){ setPh('totalHuruf',terbilang(tot)+' rupiah'); setPh('totalNominal',fmt(tot)); }
+    else{ setPh('totalHuruf',null); setPh('totalNominal',null); }
+    var lv=document.querySelector('#totalLive b'); if(lv) lv.textContent='Rp'+fmt(tot);
+    var tw=document.getElementById('totalWords'); if(tw) tw.textContent = tot>0 ? (terbilang(tot)+' rupiah') : '—';
+  }
+
+  function syncInputs(){
+    FIELDS.forEach(function(fk){ var inp=form.querySelector('[data-bind="'+fk+'"]'); if(inp && data[fk]!==undefined && data[fk]!==null) inp.value=data[fk]; });
+  }
+
+  function getCleanNaskah(){
+    var clone=paper.cloneNode(true);
+    clone.querySelectorAll('.ph[data-f]').forEach(function(el){ el.textContent=el.getAttribute('data-ph')||''; el.classList.remove('filled'); });
+    clone.removeAttribute('contenteditable'); clone.setAttribute('data-edit','off');
+    return clone.innerHTML;
+  }
+  function applyNaskah(html){ paper.innerHTML=html; paper.setAttribute('contenteditable','false'); paper.setAttribute('data-edit','off'); render(); }
+
+  function setStatus(txt,kind){
+    var el=document.getElementById('syncStatus'); if(!el) return;
+    el.textContent=txt; el.className='chip'+(kind?(' '+kind):'');
+  }
+
+  function loadFromServer(){
+    if(!API){ try{var c=localStorage.getItem(LS_CACHE); if(c) applyNaskah(c); else render();}catch(e){render();}
+      setStatus('Offline — atur API_URL di config.js','warn'); return; }
+    setStatus('Memuat…');
+    fetch(API,{method:'GET'}).then(function(r){return r.json();}).then(function(res){
+      if(res && res.ok && res.naskah && res.naskah.trim()){
+        applyNaskah(res.naskah);
+        try{localStorage.setItem(LS_CACHE,res.naskah);}catch(e){}
+        setStatus('Tersinkron • '+(fmtTime(res.updatedAt)||'server'),'ok');
+      }else{
+        render(); setStatus('Server kosong • pakai naskah bawaan','warn');
+      }
+    }).catch(function(){
+      try{var c=localStorage.getItem(LS_CACHE); if(c) applyNaskah(c); else render();}catch(e){render();}
+      setStatus('Mode offline • pakai versi lokal','warn');
+    });
+  }
+
+  function saveToServer(){
+    if(!API){ alert('API_URL belum diatur di config.js.'); return; }
+    var key=localStorage.getItem(LS_EDITKEY)||'';
+    if(!key){ key=(prompt('Masukkan kunci edit (minta ke admin):')||'').trim(); if(!key) return; }
+    if(paper.getAttribute('data-edit')==='on') toggleEdit(false);
+    var clean=getCleanNaskah();
+    setStatus('Menyimpan…');
+    fetch(API,{method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({key:key,naskah:clean})})
+      .then(function(r){return r.json();}).then(function(res){
+        if(res && res.ok){
+          try{localStorage.setItem(LS_EDITKEY,key); localStorage.setItem(LS_CACHE,clean);}catch(e){}
+          setStatus('Tersimpan ✓ • '+(fmtTime(res.updatedAt)||'baru saja'),'ok');
+        }else if(res && res.error==='unauthorized'){
+          try{localStorage.removeItem(LS_EDITKEY);}catch(e){}
+          setStatus('Kunci edit salah','warn'); alert('Kunci edit salah. Klik lagi untuk memasukkan ulang.');
+        }else{
+          setStatus('Gagal simpan','warn'); alert('Gagal menyimpan: '+((res&&res.error)||'tidak diketahui'));
+        }
+      }).catch(function(){
+        setStatus('Gagal simpan (koneksi)','warn');
+        alert('Gagal konek ke server. Pastikan dibuka dari GitHub Pages (bukan preview), dan Web App Apps Script di-deploy dengan akses "Anyone".');
+      });
+  }
+
+  function toggleEdit(on){
+    var btn=document.getElementById('btnEdit');
+    paper.setAttribute('data-edit',on?'on':'off');
+    paper.setAttribute('contenteditable',on?'true':'false');
+    btn.setAttribute('aria-pressed',on?'true':'false');
+    btn.textContent=on?'✓ Selesai edit':'✏︎ Edit naskah/T&C';
+    if(!on){ try{localStorage.setItem(LS_CACHE,getCleanNaskah());}catch(e){} }
+  }
+
+  form.addEventListener('input',function(e){
+    var el=e.target; if(!el.getAttribute) return;
+    var key=el.getAttribute('data-bind'); if(!key) return;
+    data[key]=el.value; saveData(); render();
+  });
+  sel.addEventListener('change',function(){
+    var v=sel.value; if(v==='') return;
+    var b=BRANCHES[parseInt(v,10)];
+    data.namaKlinik=b[0]; data.miniQty=b[1]; data.smallQty=b[2]; data.rapidQty=b[3];
+    syncInputs(); saveData(); render();
+  });
+  document.getElementById('btnPdf').addEventListener('click',function(){ if(paper.getAttribute('data-edit')==='on') toggleEdit(false); window.print(); });
+  document.getElementById('btnEdit').addEventListener('click',function(){ toggleEdit(paper.getAttribute('data-edit')!=='on'); });
+  document.getElementById('btnSaveServer').addEventListener('click',saveToServer);
+  document.getElementById('btnLoadServer').addEventListener('click',function(){
+    if(paper.getAttribute('data-edit')==='on'){ if(!confirm('Muat ulang dari server? Perubahan teks yang belum disimpan akan hilang.')) return; }
+    loadFromServer();
+  });
+  document.getElementById('btnResetData').addEventListener('click',function(){
+    if(!confirm('Kosongkan semua isian klinik? (naskah/T&C tidak terhapus)')) return;
+    data={}; saveData();
+    form.querySelectorAll('[data-bind]').forEach(function(i){ i.value=i.type==='number'?'0':''; });
+    sel.value=''; render();
+  });
+
+  loadData(); syncInputs(); render(); loadFromServer();
+})();
+</script>
+</body>
+</html>
