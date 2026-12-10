@@ -77,6 +77,10 @@
   }
   .total-live b{font-size:15px}
   .hint{font-size:11.5px; color:var(--muted); margin-top:6px; line-height:1.45}
+  .srvbox{border:1px solid var(--field-line); border-radius:10px; padding:10px; background:var(--field)}
+  .srvbox .row-btn{display:flex; gap:7px; margin-top:7px}
+  .srvbox .row-btn button{flex:1}
+  #srvDetail{font-size:11.5px; color:var(--muted); margin-top:7px; line-height:1.4; word-break:break-word}
 
   .stage{flex:1 1 auto; display:flex; justify-content:center; min-width:0}
   .paper{
@@ -84,7 +88,10 @@
     padding:20mm 20mm; border-radius:4px; box-shadow:0 2px 18px rgba(0,0,0,.18);
     font-family:"Times New Roman", Georgia, serif; font-size:11.5pt; line-height:1.5;
   }
+  .paper .logo-wrap{text-align:center; margin:0 0 6px}
+  .paper .logo{max-height:62px; width:auto; display:inline-block}
   .paper h1.title{text-align:center; font-size:14pt; margin:0; letter-spacing:.3px}
+  .paper .cabang{text-align:center; font-weight:bold; margin:4px 0 0}
   .paper .nomor{text-align:center; margin:2px 0 18px; font-size:11.5pt}
   .paper p{margin:0 0 9px; text-align:justify}
   .paper .pasal-h{text-align:center; font-weight:bold; margin:16px 0 2px}
@@ -125,6 +132,8 @@
     .paper{box-shadow:none; border-radius:0; width:auto; max-width:none; padding:0; margin:0}
     .paper[data-edit="on"]{outline:none}
     .ph{background:transparent !important}
+    /* buang stabilo nyasar dari hasil edit saat dicetak */
+    .paper [style*="background"]{background:transparent !important}
     .editnote{display:none}
     @page{size:A4; margin:18mm 18mm}
   }
@@ -166,7 +175,7 @@
       <div class="fld"><label>Alamat klinik</label><input data-bind="alamat" placeholder="Jl. Ampera Raya No. 10, Jakarta Selatan"></div>
       <div class="fld"><label>NPWP</label><input data-bind="npwp" placeholder="00.000.000.0-000.000"></div>
       <div class="fld"><label>Nama penanda tangan</label><input data-bind="namaTtd" placeholder="Nadya Ilham"></div>
-      <div class="fld"><label>Jabatan penanda tangan</label><input data-bind="jabatan" placeholder="Manager BD"></div>
+      <div class="fld"><label>Jabatan penanda tangan</label><input data-bind="jabatan" placeholder="Business Development Manager"></div>
 
       <h2>Unit &amp; sewa</h2>
       <div class="row2">
@@ -182,12 +191,24 @@
       <div class="fld"><label>No. rekening</label><input data-bind="rekening" placeholder="minta ke vendor"></div>
       <div class="fld"><label>Domisili hukum (Pengadilan Negeri)</label><input data-bind="pengadilan" placeholder="Pengadilan Negeri Jakarta Selatan"></div>
 
-      <div class="hint" style="margin-top:14px"><b>Naskah/T&amp;C</b> diambil dari server (sama untuk semua orang). <b>Isian per klinik</b> tersimpan lokal di browser ini saja. Edit T&amp;C: klik <b>Edit naskah/T&amp;C</b> lalu <b>Simpan naskah ke server</b> (perlu kunci edit). Cetak: <b>Simpan PDF</b> → "Save as PDF".</div>
+      <h2>Server &amp; kunci edit</h2>
+      <div class="srvbox">
+        <div class="fld" style="margin-bottom:0"><label>Kunci edit (untuk simpan ke server)</label><input id="editKey" type="password" placeholder="masukkan kunci edit" autocomplete="off"></div>
+        <div class="row-btn">
+          <button id="btnTest">🔌 Tes koneksi</button>
+          <button id="btnSaveServer2" class="primary">☁︎ Simpan ke server</button>
+        </div>
+        <div id="srvDetail">Belum dicek.</div>
+      </div>
+
+      <div class="hint" style="margin-top:14px"><b>Naskah/T&amp;C</b> diambil dari server (sama untuk semua orang). <b>Isian per klinik</b> tersimpan lokal di browser ini saja. Edit T&amp;C: klik <b>Edit naskah/T&amp;C</b> → isi <b>kunci edit</b> → <b>Simpan ke server</b>. Cetak: <b>Simpan PDF</b> → matikan "Headers and footers" → Save as PDF.</div>
     </aside>
 
     <main class="stage">
       <section class="paper" id="paper" data-edit="off">
+        <div class="logo-wrap"><img id="logo" class="logo" src="logo.png" alt="" onerror="this.style.display='none'"></div>
         <h1 class="title">PERJANJIAN KERJA SAMA SEWA SCENTING MACHINE DAN OIL AROMA</h1>
+        <div class="cabang">Cabang: <span class="ph" data-f="namaKlinik" data-ph="[NAMA KLINIK]" contenteditable="false"></span></div>
         <div class="nomor">Nomor: <span class="ph" data-f="nomor" data-ph="[NOMOR PERJANJIAN]" contenteditable="false"></span></div>
 
         <p>Perjanjian Kerja Sama Sewa Scenting Machine dan Oil Aroma ini (selanjutnya disebut &ldquo;Perjanjian&rdquo;) dibuat dan ditandatangani pada hari <span class="ph" data-f="hari" data-ph="[HARI]" contenteditable="false"></span>, tanggal <span class="ph" data-f="tanggalHuruf" data-ph="[TANGGAL DALAM HURUF]" contenteditable="false"></span> (<span class="ph" data-f="tanggalAngka" data-ph="[tgl/bln/thn]" contenteditable="false"></span>), bertempat di <span class="ph" data-f="kota" data-ph="[KOTA]" contenteditable="false"></span>, oleh dan antara:</p>
@@ -228,7 +249,7 @@
 
         <div class="pasal">
           <div class="pasal-h">PASAL 3<small>RUANG LINGKUP LAYANAN</small></div>
-          <p>Nilai sewa sebagaimana Pasal 2 telah mencakup penyediaan Unit, penyediaan dan pengisian ulang (refill) oil aroma secara berkala, serta perawatan dan perbaikan Unit oleh teknisi PIHAK PERTAMA selama masa sewa.</p>
+          <p>Nilai sewa sebagaimana Pasal 2 telah mencakup penyediaan Unit, penyediaan dan pengisian ulang (refill) oil aroma per bulan secara berkala, serta perawatan dan perbaikan Unit oleh teknisi PIHAK PERTAMA selama masa sewa.</p>
         </div>
 
         <div class="pasal">
@@ -250,9 +271,7 @@
 
         <div class="pasal">
           <div class="pasal-h">PASAL 7<small>PENGAKHIRAN PERJANJIAN</small></div>
-          <p class="editnote">(bagian ini disesuaikan oleh BD)</p>
-          <div class="ayat"><span class="n">(1)</span><span>Pengakhiran Perjanjian sebelum berakhirnya jangka waktu dilakukan dengan pemberitahuan tertulis kepada PIHAK lainnya paling lambat &hellip; hari sebelumnya.</span></div>
-          <div class="ayat"><span class="n">(2)</span><span>Ketentuan mengenai biaya administrasi atau konsekuensi pengakhiran di luar jangka waktu yang disepakati: &hellip;</span></div>
+          <p>Pengakhiran Perjanjian sebelum berakhirnya jangka waktu dilakukan dengan pemberitahuan tertulis kepada PIHAK lainnya paling lambat 14 (empat belas) hari sebelumnya.</p>
         </div>
 
         <div class="pasal">
@@ -275,7 +294,7 @@
           </div>
           <div>
             <div><b>PIHAK KEDUA</b></div>
-            <div><span class="ph" data-f="entitas" data-ph="[NAMA ENTITAS KLINIK]" contenteditable="false"></span></div>
+            <div><span class="ph" data-f="namaKlinik" data-ph="[NAMA KLINIK]" contenteditable="false"></span></div>
             <div class="gap"></div>
             <div class="mat">Materai</div>
             <div class="nm"><span class="ph" data-f="namaTtd" data-ph="[NAMA PENANDA TANGAN]" contenteditable="false"></span></div>
@@ -293,9 +312,11 @@
   var CFG=window.PKS_CONFIG||{};
   var API=CFG.API_URL||"";
   var TARIF={miniQty:250000, smallQty:500000, rapidQty:500000};
-  var LS_DATA="pks_rcs_data_v1", LS_CACHE="pks_rcs_naskah_cache_v1", LS_EDITKEY="pks_rcs_editkey";
+  var LS_DATA="pks_rcs_data_v2", LS_CACHE="pks_rcs_naskah_cache_v2", LS_EDITKEY="pks_rcs_editkey";
+  var DEFAULTS={ namaTtd:"Nadya Ilham", jabatan:"Business Development Manager" };
   var paper=document.getElementById('paper');
   var form=document.getElementById('form');
+  var keyInput=document.getElementById('editKey');
 
   var BRANCHES=[
     ["MHDC Bulog",0,0,0],["MHDC Kalibata",0,1,0],["Medikids Green Terrace",0,2,0],["Medikids Kemang",0,2,0],
@@ -316,7 +337,10 @@
 
   var FIELDS=["nomor","hari","tanggalHuruf","tanggalAngka","kota","entitas","namaKlinik","alamat","npwp","namaTtd","jabatan","miniQty","smallQty","rapidQty","bank","rekening","pengadilan"];
   var data={};
-  function loadData(){ try{var x=localStorage.getItem(LS_DATA); if(x) data=JSON.parse(x)||{};}catch(e){data={};} }
+  function loadData(){
+    try{var x=localStorage.getItem(LS_DATA); if(x) data=JSON.parse(x)||{};}catch(e){data={};}
+    Object.keys(DEFAULTS).forEach(function(k){ if(data[k]===undefined||data[k]===null||data[k]==='') data[k]=DEFAULTS[k]; });
+  }
   function saveData(){ try{localStorage.setItem(LS_DATA,JSON.stringify(data));}catch(e){} }
 
   function fmt(n){ return Number(n||0).toLocaleString('id-ID'); }
@@ -371,59 +395,131 @@
     FIELDS.forEach(function(fk){ var inp=form.querySelector('[data-bind="'+fk+'"]'); if(inp && data[fk]!==undefined && data[fk]!==null) inp.value=data[fk]; });
   }
 
+  // buang stabilo/format nyasar hasil contenteditable
+  function sanitize(root){
+    root.querySelectorAll('[style]').forEach(function(el){
+      el.style.background=''; el.style.backgroundColor=''; el.style.color='';
+      el.style.fontFamily=''; el.style.fontSize='';
+      if(!el.getAttribute('style')) el.removeAttribute('style');
+    });
+    root.querySelectorAll('font').forEach(function(el){
+      var sp=document.createElement('span'); sp.innerHTML=el.innerHTML;
+      if(el.parentNode) el.parentNode.replaceChild(sp,el);
+    });
+    // span tanpa atribut yang cuma membungkus teks -> biarkan (aman), tak perlu dibuka
+  }
+
   function getCleanNaskah(){
     var clone=paper.cloneNode(true);
+    sanitize(clone);
     clone.querySelectorAll('.ph[data-f]').forEach(function(el){ el.textContent=el.getAttribute('data-ph')||''; el.classList.remove('filled'); });
     clone.removeAttribute('contenteditable'); clone.setAttribute('data-edit','off');
     return clone.innerHTML;
   }
-  function applyNaskah(html){ paper.innerHTML=html; paper.setAttribute('contenteditable','false'); paper.setAttribute('data-edit','off'); render(); }
+  function applyNaskah(html){
+    paper.innerHTML=html; sanitize(paper);
+    paper.setAttribute('contenteditable','false'); paper.setAttribute('data-edit','off'); render();
+  }
 
   function setStatus(txt,kind){
     var el=document.getElementById('syncStatus'); if(!el) return;
     el.textContent=txt; el.className='chip'+(kind?(' '+kind):'');
+  }
+  function setDetail(txt){ var el=document.getElementById('srvDetail'); if(el) el.textContent=txt; }
+
+  // ambil JSON dengan aman — kalau server balas HTML (mis. halaman login), beri pesan jelas
+  function fetchJson(opts){
+    return fetch(API,opts).then(function(r){
+      return r.text().then(function(t){
+        var j=null; try{ j=JSON.parse(t); }catch(e){}
+        return { status:r.status, json:j, text:t };
+      });
+    });
   }
 
   function loadFromServer(){
     if(!API){ try{var c=localStorage.getItem(LS_CACHE); if(c) applyNaskah(c); else render();}catch(e){render();}
       setStatus('Offline — atur API_URL di config.js','warn'); return; }
     setStatus('Memuat…');
-    fetch(API,{method:'GET'}).then(function(r){return r.json();}).then(function(res){
-      if(res && res.ok && res.naskah && res.naskah.trim()){
-        applyNaskah(res.naskah);
-        try{localStorage.setItem(LS_CACHE,res.naskah);}catch(e){}
-        setStatus('Tersinkron • '+(fmtTime(res.updatedAt)||'server'),'ok');
-      }else{
+    fetchJson({method:'GET'}).then(function(res){
+      var j=res.json;
+      if(j && j.ok && j.naskah && j.naskah.trim()){
+        applyNaskah(j.naskah);
+        try{localStorage.setItem(LS_CACHE,j.naskah);}catch(e){}
+        setStatus('Tersinkron • '+(fmtTime(j.updatedAt)||'server'),'ok');
+      }else if(j && j.ok){
         render(); setStatus('Server kosong • pakai naskah bawaan','warn');
+      }else if(!j){
+        try{var c=localStorage.getItem(LS_CACHE); if(c) applyNaskah(c); else render();}catch(e){render();}
+        setStatus('Server balas bukan data','warn');
+        setDetail('Server tidak mengembalikan data (mungkin deploy belum "Anyone"). Status '+res.status+'.');
+      }else{
+        render(); setStatus('Server error','warn'); setDetail('Error: '+(j.error||'tidak diketahui'));
       }
     }).catch(function(){
       try{var c=localStorage.getItem(LS_CACHE); if(c) applyNaskah(c); else render();}catch(e){render();}
       setStatus('Mode offline • pakai versi lokal','warn');
+      setDetail('Tidak bisa konek. Pastikan dibuka via github.io (bukan preview) & deploy Apps Script "Anyone".');
+    });
+  }
+
+  function testConnection(){
+    if(!API){ setDetail('API_URL belum diatur di config.js.'); return; }
+    setDetail('Mengetes koneksi…');
+    fetchJson({method:'GET'}).then(function(res){
+      var j=res.json;
+      if(j && j.ok){
+        setDetail('✓ Koneksi OK. Server '+(j.naskah&&j.naskah.trim()?('berisi naskah, update terakhir '+(fmtTime(j.updatedAt)||'-')):'masih kosong')+'.');
+      }else if(!j){
+        setDetail('✗ Server balas HTML, bukan data. Deploy Apps Script belum "Anyone", atau URL /exec salah. (status '+res.status+')');
+      }else{
+        setDetail('✗ Server error: '+(j.error||'tidak diketahui'));
+      }
+    }).catch(function(){
+      setDetail('✗ Gagal konek. Buka via github.io (bukan preview), cek URL /exec & deploy "Anyone".');
     });
   }
 
   function saveToServer(){
     if(!API){ alert('API_URL belum diatur di config.js.'); return; }
-    var key=localStorage.getItem(LS_EDITKEY)||'';
-    if(!key){ key=(prompt('Masukkan kunci edit (minta ke admin):')||'').trim(); if(!key) return; }
+    var key=(keyInput && keyInput.value ? keyInput.value : (localStorage.getItem(LS_EDITKEY)||'')).trim();
+    if(!key){ setDetail('Isi kunci edit dulu di kolom "Kunci edit".'); if(keyInput) keyInput.focus(); return; }
     if(paper.getAttribute('data-edit')==='on') toggleEdit(false);
     var clean=getCleanNaskah();
-    setStatus('Menyimpan…');
-    fetch(API,{method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({key:key,naskah:clean})})
-      .then(function(r){return r.json();}).then(function(res){
-        if(res && res.ok){
-          try{localStorage.setItem(LS_EDITKEY,key); localStorage.setItem(LS_CACHE,clean);}catch(e){}
-          setStatus('Tersimpan ✓ • '+(fmtTime(res.updatedAt)||'baru saja'),'ok');
-        }else if(res && res.error==='unauthorized'){
-          try{localStorage.removeItem(LS_EDITKEY);}catch(e){}
-          setStatus('Kunci edit salah','warn'); alert('Kunci edit salah. Klik lagi untuk memasukkan ulang.');
-        }else{
-          setStatus('Gagal simpan','warn'); alert('Gagal menyimpan: '+((res&&res.error)||'tidak diketahui'));
+    if(clean.length>48000){ setStatus('Naskah terlalu besar','warn'); setDetail('Naskah '+clean.length+' karakter, melebihi batas 1 sel Sheet (±50rb). Pangkas isi.'); return; }
+    setStatus('Menyimpan…'); setDetail('Menyimpan ke server…');
+    fetchJson({method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({key:key,naskah:clean})})
+      .then(function(res){
+        var j=res.json;
+        if(j && j.ok){ onSaved(j.updatedAt,clean,key); return; }
+        if(j && j.error==='unauthorized'){
+          setStatus('Kunci edit salah','warn'); setDetail('✗ Kunci edit salah. Cek EDIT_KEY di Code.gs.'); return;
         }
+        // respons tak terbaca / error lain -> verifikasi langsung ke server
+        verifySave(clean,key,j);
       }).catch(function(){
-        setStatus('Gagal simpan (koneksi)','warn');
-        alert('Gagal konek ke server. Pastikan dibuka dari GitHub Pages (bukan preview), dan Web App Apps Script di-deploy dengan akses "Anyone".');
+        // POST tak bisa dibaca (sering karena CORS), tapi data bisa jadi sudah masuk -> verifikasi
+        verifySave(clean,key,null);
       });
+  }
+
+  function onSaved(updatedAt,clean,key){
+    try{localStorage.setItem(LS_EDITKEY,key); localStorage.setItem(LS_CACHE,clean);}catch(e){}
+    setStatus('Tersimpan ✓ • '+(fmtTime(updatedAt)||'baru saja'),'ok');
+    setDetail('✓ Tersimpan ke server '+(fmtTime(updatedAt)||'')+'. Semua orang yang buka/muat ulang dapat versi ini.');
+  }
+
+  function verifySave(clean,key,postJson){
+    setDetail('Memverifikasi ke server…');
+    fetchJson({method:'GET'}).then(function(res){
+      var j=res.json;
+      if(j && j.ok && (j.naskah||'').trim()===clean.trim()){ onSaved(j.updatedAt,clean,key); }
+      else if(postJson && postJson.error){ setStatus('Gagal simpan','warn'); setDetail('✗ '+postJson.error); }
+      else if(!j){ setStatus('Gagal simpan','warn'); setDetail('✗ Server balas HTML, bukan data. Deploy Apps Script belum "Anyone" / URL /exec salah.'); }
+      else{ setStatus('Gagal simpan','warn'); setDetail('✗ Belum tersimpan. Cek kunci edit & pastikan deploy "Anyone".'); }
+    }).catch(function(){
+      setStatus('Gagal simpan','warn'); setDetail('✗ Tidak bisa verifikasi. Buka via github.io (bukan preview) & cek koneksi.');
+    });
   }
 
   function toggleEdit(on){
@@ -432,7 +528,7 @@
     paper.setAttribute('contenteditable',on?'true':'false');
     btn.setAttribute('aria-pressed',on?'true':'false');
     btn.textContent=on?'✓ Selesai edit':'✏︎ Edit naskah/T&C';
-    if(!on){ try{localStorage.setItem(LS_CACHE,getCleanNaskah());}catch(e){} }
+    if(!on){ sanitize(paper); try{localStorage.setItem(LS_CACHE,getCleanNaskah());}catch(e){} }
   }
 
   form.addEventListener('input',function(e){
@@ -440,6 +536,10 @@
     var key=el.getAttribute('data-bind'); if(!key) return;
     data[key]=el.value; saveData(); render();
   });
+  if(keyInput){
+    keyInput.value=localStorage.getItem(LS_EDITKEY)||'';
+    keyInput.addEventListener('change',function(){ try{localStorage.setItem(LS_EDITKEY,keyInput.value.trim());}catch(e){} });
+  }
   sel.addEventListener('change',function(){
     var v=sel.value; if(v==='') return;
     var b=BRANCHES[parseInt(v,10)];
@@ -449,14 +549,16 @@
   document.getElementById('btnPdf').addEventListener('click',function(){ if(paper.getAttribute('data-edit')==='on') toggleEdit(false); window.print(); });
   document.getElementById('btnEdit').addEventListener('click',function(){ toggleEdit(paper.getAttribute('data-edit')!=='on'); });
   document.getElementById('btnSaveServer').addEventListener('click',saveToServer);
+  document.getElementById('btnSaveServer2').addEventListener('click',saveToServer);
+  document.getElementById('btnTest').addEventListener('click',testConnection);
   document.getElementById('btnLoadServer').addEventListener('click',function(){
     if(paper.getAttribute('data-edit')==='on'){ if(!confirm('Muat ulang dari server? Perubahan teks yang belum disimpan akan hilang.')) return; }
     loadFromServer();
   });
   document.getElementById('btnResetData').addEventListener('click',function(){
     if(!confirm('Kosongkan semua isian klinik? (naskah/T&C tidak terhapus)')) return;
-    data={}; saveData();
-    form.querySelectorAll('[data-bind]').forEach(function(i){ i.value=i.type==='number'?'0':''; });
+    data={}; Object.keys(DEFAULTS).forEach(function(k){ data[k]=DEFAULTS[k]; }); saveData();
+    form.querySelectorAll('[data-bind]').forEach(function(i){ var k=i.getAttribute('data-bind'); i.value=(DEFAULTS[k]!==undefined)?DEFAULTS[k]:(i.type==='number'?'0':''); });
     sel.value=''; render();
   });
 
